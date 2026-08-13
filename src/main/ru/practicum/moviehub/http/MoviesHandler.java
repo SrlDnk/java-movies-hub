@@ -7,6 +7,7 @@ import ru.practicum.moviehub.model.Movie;
 import ru.practicum.moviehub.store.MoviesStore;
 
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Year;
 import java.util.ArrayList;
@@ -27,6 +28,9 @@ public class MoviesHandler extends BaseHttpHandler {
     public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
+        if (path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
         String[] parts = path.split("/");
         switch (method.toUpperCase()) {
             case "GET":
@@ -64,7 +68,7 @@ public class MoviesHandler extends BaseHttpHandler {
             return;
         }
         if (query.startsWith("year=")) {
-            String yearValue = query.substring(5);
+            String yearValue = URLDecoder.decode(query.substring(5), StandardCharsets.UTF_8).trim();
             int year;
             try {
                 year = Integer.parseInt(yearValue);
